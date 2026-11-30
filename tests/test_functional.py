@@ -2,6 +2,35 @@ from src.models import Bill, Parameters, TenantSettlement, ApartmentSettlement, 
 from src.manager import Manager
 
 
+def test_transfer_amount_validation():
+    manager = Manager(Parameters())
+    cases = {
+        "transfer-at-minimum": ("transfer", 100.0, True),
+        "transfer-at-maximum": ("transfer", 10000.0, True),
+        "transfer-below-minimum": ("transfer", 99.99, False),
+        "transfer-above-maximum": ("transfer", 10000.01, False),
+        "refund-at-minimum": ("refund", 1.0, True),
+        "refund-at-maximum": ("refund", 5000.0, True),
+        "refund-below-minimum": ("refund", 0.99, False),
+        "refund-above-maximum": ("refund", 5000.01, False),
+    }
+
+    for case_name, (transfer_type, amount_pln, expected) in cases.items():
+        transfer = Transfer(
+            tenant="tenant-1",
+            date="2025-01-01",
+            settlement_year=2025,
+            settlement_month=1,
+            amount_pln=amount_pln,
+            type=transfer_type,
+        )
+        actual = manager.validate_transfer(transfer)
+
+        assert actual is expected, (
+            f"{case_name}: expected {expected}, got {actual}"
+        )
+
+
 def test_settlement_due_between_tanants_and_apartment():
     manager = Manager(Parameters())
 
